@@ -1,5 +1,9 @@
 # 🔥 landing-roast
 
+[![CI](https://github.com/SlashImagine/landing-roast/actions/workflows/ci.yml/badge.svg)](https://github.com/SlashImagine/landing-roast/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/landing-roast.svg)](https://www.npmjs.com/package/landing-roast)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 **Roast any landing page for conversion issues. Get actionable fixes in seconds.**
 
 Stop guessing why your landing page isn't converting. `landing-roast` runs 20+ conversion heuristics against any URL and tells you exactly what's broken — with specific fixes.
@@ -73,13 +77,19 @@ landing-roast https://example.com --json
 landing-roast https://example.com --json | jq '.findings[] | select(.severity == "critical")'
 ```
 
-## Use Cases
+## CI/CD Integration
 
-- **Pre-launch checklist** — Catch conversion killers before going live
-- **Competitor analysis** — Roast competitor landing pages to find their gaps
-- **Client audits** — Quick deliverable for marketing consultants
-- **CI/CD integration** — Fail deploys that introduce conversion regressions (exits with code 1 on criticals)
-- **Content marketing** — "We roasted 100 SaaS landing pages. Here's what we found."
+`landing-roast` exits with code 1 when critical issues are found — perfect for deploy gates:
+
+```yaml
+# GitHub Actions example
+- name: Audit landing page
+  run: npx landing-roast https://your-site.com --json > audit.json
+
+# Block deploy on critical issues
+- name: Check for critical issues
+  run: npx landing-roast https://your-site.com
+```
 
 ## Programmatic API
 
@@ -88,38 +98,59 @@ import { fetchPage, auditPage, formatReport } from 'landing-roast';
 
 const page = await fetchPage('https://example.com');
 const result = auditPage(page);
-
-console.log(result.score);        // 72
-console.log(result.findings);     // Finding[]
-console.log(formatReport(result)); // Formatted terminal output
+console.log(result.score);          // 0-100
+console.log(result.findings);       // Finding[]
+console.log(formatReport(result));  // Formatted terminal output
 ```
+
+## Use Cases
+
+- **Pre-launch checklist** — Catch conversion killers before going live
+- **Competitor analysis** — Roast competitor landing pages to find their gaps
+- **Client audits** — Quick deliverable for marketing consultants
+- **CI/CD gates** — Prevent shipping pages with critical conversion issues
+- **A/B test validation** — Verify new variants meet conversion baselines
 
 ## Scoring
 
-- **A (90-100)** 🔥 — This page converts. Respect.
-- **B (80-89)** 👍 — Solid page with room to improve.
-- **C (65-79)** 😬 — Leaving money on the table.
-- **D (50-64)** 💀 — Your landing page needs serious help.
-- **F (0-49)** 🪦 — This page is a conversion graveyard.
+| Grade | Score | Meaning |
+|-------|-------|---------|
+| A | 90-100 | This page converts. Respect. |
+| B | 80-89 | Solid page with room to improve. |
+| C | 65-79 | Leaving money on the table. |
+| D | 50-64 | Your landing page needs serious help. |
+| F | 0-49 | This page is a conversion graveyard. |
 
-Each finding has a severity:
-- 🔴 **Critical** (-15pts) — Directly kills conversion
-- 🟡 **Warning** (-7pts) — Significantly impacts conversion
-- 🔵 **Info** (-2pts) — Nice to fix, minor impact
-- ✅ **Pass** (0pts) — You're doing this right
-
-## Why This Exists
-
-Every marketer has shipped a landing page and wondered "why isn't this converting?" The answer is usually a handful of basic mistakes — no clear CTA, missing social proof, slow load time, broken mobile experience.
-
-Tools like Google Lighthouse cover performance. `landing-roast` covers **conversion** — the stuff that actually makes people buy.
-
-Built by [Ad Machine](https://admachine.ai) — the AI ad creative platform.
+Severity weights: Critical (-15), Warning (-7), Info (-2), Pass (0).
 
 ## Contributing
 
-PRs welcome. The rule system is modular — add a new rule in `src/rules.ts` and it automatically runs.
+Contributions welcome! Here's how:
+
+1. Fork the repo
+2. Create a feature branch (`git checkout -b feat/my-rule`)
+3. Add your rule to `src/rules.ts` and register it in `allRules`
+4. Add tests in `test/rules.test.ts`
+5. Run `npm test` to verify
+6. Open a PR
+
+### Adding a new rule
+
+Rules are simple functions that take a `PageData` and Cheerio instance, and return `Finding[]`:
+
+```typescript
+const myRule: Rule = (page, $) => {
+  // Check something
+  if (somethingBad) {
+    return [finding('my-rule-id', 'Category', 'warning',
+      'What is wrong.',
+      'How to fix it.',
+    )];
+  }
+  return [finding('my-rule-ok', 'Category', 'pass', 'All good.')];
+};
+```
 
 ## License
 
-MIT
+MIT © [Ad Machine](https://admachine.xyz)

@@ -1,14 +1,22 @@
-import type { Finding, AuditResult, Severity } from './types.js';
+import type { Finding, Severity } from './types.js';
 
 const severityWeight: Record<Severity, number> = {
-  critical: 15,
-  warning: 7,
+  critical: 20,
+  warning: 8,
   info: 2,
   pass: 0,
 };
 
 export function calculateScore(findings: Finding[]): number {
-  const deductions = findings.reduce((sum, f) => sum + severityWeight[f.severity], 0);
+  const criticals = findings.filter(f => f.severity === 'critical').length;
+  const warnings = findings.filter(f => f.severity === 'warning').length;
+  const infos = findings.filter(f => f.severity === 'info').length;
+
+  const deductions =
+    criticals * severityWeight.critical +
+    warnings * severityWeight.warning +
+    infos * severityWeight.info;
+
   return Math.max(0, Math.min(100, 100 - deductions));
 }
 
