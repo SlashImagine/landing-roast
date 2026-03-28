@@ -1,0 +1,48 @@
+{
+  "name": "landing-roast",
+  "version": "1.0.0",
+  "description": "Roast any landing page for conversion issues. Get actionable fixes in seconds.",
+  "main": "dist/index.js",
+  "bin": {
+    "landing-roast": "dist/cli.js"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "landing-page",
+    "conversion",
+    "cro",
+    "audit",
+    "marketing",
+    "roast",
+    "seo",
+    "ux",
+    "optimization"
+  ],
+  "author": "Ad Machine <hello@admachine.ai>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SlashImagine/landing-roast"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "cheerio": "^1.0.0",
+    "cli-table3": "^0.6.5",
+    "commander": "^12.1.0",
+    "node-fetch": "^3.3.2",
+    "ora": "^8.1.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
